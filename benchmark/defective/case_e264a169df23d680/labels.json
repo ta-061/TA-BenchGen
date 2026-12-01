@@ -8,7 +8,7 @@
           "function": "check_user_pin",
           "lines": [
             1207,
-            1207
+            1209
           ],
           "path": "ta/src/pkcs11_token.c",
           "role": "effect"

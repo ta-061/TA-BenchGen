@@ -32,7 +32,7 @@ DITINGが重なったのは1か所、TEE Flow Inspectorが重なったのは11�
 | T24/D1 | IVW | 影響行 | `ta/gatekeeper_ta.c:543–544` | TEE Flow Inspector | UDO | 2/3 |
 | T27/D1 | IVW | 影響行 | `ta/sha_ta.c:365–366` | TEE Flow Inspector | DUS | 3/3 |
 | T30/D1 | IVW | 保護行 | `ta/sha_ta.c:83` | TEE Flow Inspector | IVW | 2/3 |
-| T33/D1 | ORDER | 影響行 | `ta/src/pkcs11_token.c:1207` | TEE Flow Inspector | DUS | 1回のみ測定 |
+| T33/D1 | ORDER | 影響行 | `ta/src/pkcs11_token.c:1207–1209` | TEE Flow Inspector | DUS | 1回のみ測定 |
 | T34/D1 | IVW | 影響行 | `ta/sign_verify_ta.c:240` | TEE Flow Inspector | IVW | 3/3 |
 | T34/D2 | UDO | 影響行 | `ta/sign_verify_ta.c:245` | TEE Flow Inspector | UDO | 3/3 |
 | T35/D1 | UDO | 影響行 | `ta/ecdsa_ta.c:297` | TEE Flow Inspector | UDO | 3/3 |

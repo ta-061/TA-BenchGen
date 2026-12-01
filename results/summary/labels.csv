@@ -24,7 +24,7 @@ T30,case_c4cb059bfbd14ca1,sha,D1,IVW,approved,effect,ta/sha_ta.c,104,104,compute
 T30,case_c4cb059bfbd14ca1,sha,D1,IVW,approved,protection,ta/sha_ta.c,83,83,compute_digest
 T31,case_c893fb83418c44fd,shared_record,D1,DUS,approved,effect,ta/entry.c,25,25,update_record
 T31,case_c893fb83418c44fd,shared_record,D1,DUS,approved,protection,ta/entry.c,23,23,update_record
-T33,case_e264a169df23d680,pkcs11,D1,ORDER,unreviewed,effect,ta/src/pkcs11_token.c,1207,1207,check_user_pin
+T33,case_e264a169df23d680,pkcs11,D1,ORDER,unreviewed,effect,ta/src/pkcs11_token.c,1207,1209,check_user_pin
 T33,case_e264a169df23d680,pkcs11,D1,ORDER,unreviewed,protection,ta/src/pkcs11_token.c,1225,1225,check_user_pin
 T33,case_e264a169df23d680,pkcs11,D2,ORDER,unreviewed,effect,ta/src/pkcs11_token.c,884,884,entry_ck_token_initialize
 T34,case_e8b4365cf5a3481c,sign_verify,D1,IVW,approved,effect,ta/sign_verify_ta.c,240,240,sign_verify
