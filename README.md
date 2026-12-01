@@ -4,7 +4,7 @@ TA-BenchGen（Trusted Application Benchmark Generator）は、OP-TEEのTrusted A
 
 同梱のソース、差分、位置ラベル、検証記録はGitHub上で直接参照できます。[ベンチマークの構成と読み方](benchmark/README.md)
 
-不備TA 16個に対するDITING（OP-TEEのGP 1.1互換の型名に対応させたもの）、標準CodeQL、Semgrep、TEE Flow Inspector＋GPT-5.2の測定結果を公開しています。報告とラベル位置の照合結果を分類別に確認でき、各ツールに渡したコマンドを配布元の手順と並べて示しています。[測定結果](results/README.md) · [各ツールに渡したコマンド](results/COMMANDS.md)
+不備TA 16個に対するDITING（OP-TEEのGP 1.1互換の型名に対応させたもの）、標準CodeQL、TEE Flow Inspector＋GPT-5.2の測定結果を公開しています。報告とラベル位置の照合結果を分類別に確認でき、各ツールに渡したコマンドを配布元の手順と並べて示しています。[測定結果](results/README.md) · [各ツールに渡したコマンド](results/COMMANDS.md)
 
 ## レビュー画面を開く
 

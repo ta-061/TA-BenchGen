@@ -1,12 +1,12 @@
 # 各ツールに渡したコマンド
 
-不備TA 16個に対して、DITING（GP 1.1互換の型名に対応させたもの）、標準CodeQL、Semgrep CE、TEE Flow Inspector＋GPT-5.2を実行しました。この文書は、**各ツールの配布元が示す実行手順**と、**今回実際に渡したコマンド**を並べて示します。例にはT18（ECDSAのIVW、`defective/case_19b7f03571ec46b1`）を使います。[IDとケースの対応](cases.json) · [測定結果](README.md)
+不備TA 16個に対して、DITING（GP 1.1互換の型名に対応させたもの）、標準CodeQL、TEE Flow Inspector＋GPT-5.2を実行しました。この文書は、**各ツールの配布元が示す実行手順**と、**今回実際に渡したコマンド**を並べて示します。例にはT18（ECDSAのIVW、`defective/case_19b7f03571ec46b1`）を使います。[IDとケースの対応](cases.json) · [測定結果](README.md)
 
 測定では16個を並列に処理するためにスクリプトを使いましたが、各ツールに渡る引数は以下のコマンドと同じです。TAごとの実引数は記録から確認できます。
 
-| ツール | TAごとの実引数の記録 | 一括実行に使ったスクリプト |
+| ツール | TAごとの実引数の記録 | 一括実行スクリプト |
 | --- | --- | --- |
-| DITING・標準CodeQL・Semgrep | `diting-codeql-semgrep/cases/Txx/commands.json` | [diting-codeql-semgrep/scripts/run.py](diting-codeql-semgrep/scripts/run.py) |
+| DITING・標準CodeQL | `diting-codeql-semgrep/cases/Txx/commands.json` | [diting-codeql-semgrep/scripts/run.py](diting-codeql-semgrep/scripts/run.py) |
 | TEE Flow Inspector | `tee-flow-inspector-gpt52/run-NN/cases/Txx/attempt-NN/phase-commands.jsonl`、候補生成は同じ場所の `outputs/results_1/phase4-command.json` | [run-batch.sh](tee-flow-inspector-gpt52/scripts/run-batch.sh) · [batch.py](tee-flow-inspector-gpt52/scripts/batch.py) |
 
 記録中の `${WORK}` は測定用の作業ディレクトリ、`${TOOLS}` はツールの導入先、`${PYTHON}` はPython 3.11の実行ファイルです。
@@ -17,7 +17,6 @@
 | --- | --- | --- | --- |
 | DITING | `codeql database create tee_example --language=c-cpp --command=make --overwrite` の後に `python ../../real_world_analysis.py` | ①型名の条件に `__GP11_TEE_Param` を追加（4ファイル6行）。②`make` の代わりに、TAとホストのCファイルを1本ずつコンパイルするコマンドを指定。③CodeQLにキャッシュ・スレッド数・メモリ上限を指定 | 7本のクエリの他の行、後処理の `real_world_analysis.py`、作業ディレクトリの構成（`../../query/` と `tee_example`） |
 | 標準CodeQL | `codeql database analyze` に同梱の `cpp-security-extended.qls` を指定 | なし（DITINGと同じデータベースを使用） | 同梱スイートとクエリ |
-| Semgrep CE | `semgrep scan --config <規則>` | 規則をC用の2本に固定 | 規則の内容 |
 | TEE Flow Inspector | `python3 src/main.py -p <プロジェクト> --prompt-version experiments/e12_general_sink_screening`。内部でフェーズ1〜6を順に実行 | ①フェーズ4の `--sources` にエントリポイントのGP 1.1互換名2つを追加。②フェーズ4に渡すシンク一覧に、同じシンクの互換名を追加。③モデルをGPT-5.2に設定。④6つのフェーズを `main.py` からではなく1つずつ起動 | 各フェーズのプログラム、プロンプト、規則、フェーズ3・5・6の引数 |
 
 配布元の手順の出典は、DITINGが [PartitioningE-in-TEE のREADME](https://github.com/CharlieMCY/PartitioningE-in-TEE/tree/cb72e8861809e70b7b820b0ece54d71f8ff93cd8#usage)、TEE Flow Inspectorが [公開版のREADME](https://github.com/ta-061/tee-bad-partitioning-llm-artifact/tree/e06f0c6dccbf1a30c10a79f3bbb0a92641f383e7) と [main.py のフェーズ呼び出し](https://github.com/ta-061/tee-bad-partitioning-llm-artifact/blob/e06f0c6dccbf1a30c10a79f3bbb0a92641f383e7/src/main.py#L375-L405) です。
@@ -116,18 +115,6 @@ codeql database analyze "$WORK/jobs/T18/tee_example" \
   --common-caches="$WORK/cache" --threads=2 --ram=2048
 ```
 
-## Semgrep CE
-
-同じソースの複製を直接走査しました。規則はSemgrep RegistryのC用2本（`random-fd-exhaustion`、`insecure-use-gets-fn`）です。[規則の取得](diting-codeql-semgrep/scripts/fetch-rules.py)
-
-```sh
-cd "$WORK/sources/T18"
-semgrep scan --config "$WORK/deps/rules.yaml" --metrics=off --disable-version-check --oss-only \
-  --no-git-ignore --no-rewrite-rule-ids --jobs=2 --json --output "$WORK/jobs/T18/semgrep.json" .
-```
-
-T33では解析エンジンが1回強制終了したため、同じコマンドをもう1回実行しました。両方の実行を `commands.json` に記録しています。
-
 ## TEE Flow Inspector＋GPT-5.2
 
 公開版は、次の1コマンドで全フェーズを順に実行します。
@@ -183,7 +170,7 @@ uv run python results/score.py
 | 項目 | 静的解析 | TEE Flow Inspector |
 | --- | --- | --- |
 | ホスト | Kali GNU/Linux Rolling、x86-64 | 同左、Docker上 |
-| 主なツール | CodeQL CLI 2.23.0（`cpp-all` 5.5.0、`cpp-queries` 1.4.7）、Semgrep 1.164.0、Python 3.11 | 公開版 `e06f0c6`、Python 3.12、libclang 18、OpenAI Python SDK 1.109.1 |
+| 主なツール | CodeQL CLI 2.23.0（`cpp-all` 5.5.0、`cpp-queries` 1.4.7）、Python 3.11 | 公開版 `e06f0c6`、Python 3.12、libclang 18、OpenAI Python SDK 1.109.1 |
 | TAのコンパイル | Debian clang 18.1.8（`--target=aarch64-none-elf`） | 同じ版のclangのヘッダ |
 | OP-TEEのヘッダ | optee_os `496fea3` の196本、optee_client `8533e0e` の5本 | 同じ開発キットのヘッダ |
 
@@ -192,10 +179,7 @@ uv run python results/score.py
 ```sh
 curl -fL -o codeql.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.23.0/codeql-bundle-linux64.tar.gz
 mkdir -p "$TOOLS/codeql" && tar -xf codeql.tar.gz -C "$TOOLS/codeql" --strip-components=1
-uv venv --python 3.11 "$TOOLS/venv"
-uv pip install --python "$TOOLS/venv/bin/python" -c results/diting-codeql-semgrep/scripts/semgrep-constraints.txt 'semgrep==1.164.0'
 python3.11 results/diting-codeql-semgrep/scripts/headers.py "$TOOLS"
-python3.11 results/diting-codeql-semgrep/scripts/fetch-rules.py "$TOOLS/semgrep-c.yaml"
 git clone https://github.com/CharlieMCY/PartitioningE-in-TEE.git ../PartitioningE-in-TEE
 git -C ../PartitioningE-in-TEE checkout cb72e8861809e70b7b820b0ece54d71f8ff93cd8
 ```

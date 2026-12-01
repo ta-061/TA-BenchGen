@@ -1,28 +1,5 @@
 [
   {
-    "stage": "semgrep",
-    "cwd": "${WORK}/sources/T22",
-    "argv": [
-      "${WORK}/deps/sem-bin/semgrep",
-      "scan",
-      "--config",
-      "${WORK}/deps/rules.yaml",
-      "--metrics=off",
-      "--disable-version-check",
-      "--oss-only",
-      "--no-git-ignore",
-      "--no-rewrite-rule-ids",
-      "--jobs=2",
-      "--json",
-      "--output",
-      "${WORK}/jobs/T22/semgrep.json",
-      "."
-    ],
-    "started_utc": "2026-11-23T15:56:11.938376+00:00",
-    "seconds": 2.296,
-    "exit_code": 0
-  },
-  {
     "stage": "database-create",
     "cwd": "${WORK}/sources/T22",
     "argv": [

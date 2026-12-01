@@ -107,8 +107,8 @@ def main():
         commands = json.loads((R / "diting-codeql-semgrep/cases" / ta / "commands.json").read_text())
         passed = {c["stage"] for c in commands if c.get("exit_code") == 0}
         compiled = [c for c in commands if c["stage"] == "compile-plan"]
-        if not {"database-create", "diting", "diting-memflow", "codeql"} <= passed or not {"semgrep", "semgrep-retry"} & passed \
-                or sum(c["stage"] == "diting-query" and c["exit_code"] == 0 for c in commands) != 6:
+        if (not {"database-create", "diting", "diting-memflow", "codeql"} <= passed
+                or sum(c["stage"] == "diting-query" and c["exit_code"] == 0 for c in commands) != 6):
             problems.append(f"diting-codeql-semgrep/{ta}: a stage failed")
         if sum("--target=aarch64-none-elf" in c["argv"] for c in compiled) != sum(
                 f.startswith("ta/") and f.endswith(".c") for f in static_inputs[ta]["files"]):

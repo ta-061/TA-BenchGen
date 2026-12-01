@@ -43,5 +43,4 @@ Apache License 2.0の `gatekeeper` をもとにした版は次のとおりです
 | --- | --- | --- |
 | DITING | [CharlieMCY/PartitioningE-in-TEE](https://github.com/CharlieMCY/PartitioningE-in-TEE/tree/cb72e8861809e70b7b820b0ece54d71f8ff93cd8) | 出力と、型名の条件に加えた変更の差分 [diting-gp11-typename.patch](results/diting-codeql-semgrep/diting-gp11-typename.patch)。差分には、変更箇所の前後にあるDITINGのクエリの行が含まれる |
 | CodeQL | [GitHub CodeQL bundle 2.23.0](https://github.com/github/codeql-action/releases/tag/codeql-bundle-v2.23.0) | 出力のみ |
-| Semgrep CE | [semgrep 1.164.0](https://pypi.org/project/semgrep/1.164.0/) | 出力のみ |
 | TEE Flow Inspector | [ta-061/tee-bad-partitioning-llm-artifact](https://github.com/ta-061/tee-bad-partitioning-llm-artifact/tree/e06f0c6dccbf1a30c10a79f3bbb0a92641f383e7)（MIT License） | 出力と、測定用のスクリプト |

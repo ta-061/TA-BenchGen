@@ -29,9 +29,5 @@
       "real_world_analysis.py": "2b5b1fc36953e7ac1881e59315b262fa701c3e5e3c813a3377afe52164bca6f4"
     }
   },
-  "semgrep": {
-    "version": "1.164.0",
-    "rules_sha256": "dd64d05287cb249e51b8869d9bb2dfc19906ebffd49a62704656dd5a015bed79"
-  },
   "optee_conf_sha256": "1d48ee8c94a91c2021b94b8cc4b2145be11642b2b8b42207d101a7d94cf7e151"
 }

@@ -1,51 +1,5 @@
 [
   {
-    "stage": "semgrep",
-    "cwd": "${WORK}/sources/T33",
-    "argv": [
-      "${WORK}/deps/sem-bin/semgrep",
-      "scan",
-      "--config",
-      "${WORK}/deps/rules.yaml",
-      "--metrics=off",
-      "--disable-version-check",
-      "--oss-only",
-      "--no-git-ignore",
-      "--no-rewrite-rule-ids",
-      "--jobs=2",
-      "--json",
-      "--output",
-      "${WORK}/jobs/T33/semgrep.json",
-      "."
-    ],
-    "started_utc": "2026-11-23T15:51:03.973586+00:00",
-    "seconds": 1.636,
-    "exit_code": 2
-  },
-  {
-    "stage": "semgrep-retry",
-    "cwd": "${WORK}/sources/T33",
-    "argv": [
-      "${WORK}/deps/sem-bin/semgrep",
-      "scan",
-      "--config",
-      "${WORK}/deps/rules.yaml",
-      "--metrics=off",
-      "--disable-version-check",
-      "--oss-only",
-      "--no-git-ignore",
-      "--no-rewrite-rule-ids",
-      "--jobs=2",
-      "--json",
-      "--output",
-      "${WORK}/jobs/T33/semgrep.json",
-      "."
-    ],
-    "started_utc": "2026-11-23T15:51:05.610242+00:00",
-    "seconds": 1.998,
-    "exit_code": 0
-  },
-  {
     "stage": "database-create",
     "cwd": "${WORK}/sources/T33",
     "argv": [

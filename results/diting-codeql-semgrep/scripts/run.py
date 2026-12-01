@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run DITING (with the GP 1.1 type-name patch), standard CodeQL and Semgrep on the defective TAs.
+"""Run DITING (with the GP 1.1 type-name patch) and standard CodeQL on the defective TAs.
 
     python3.11 results/diting-codeql-semgrep/scripts/run.py WORK [T18 ...] [--jobs 4]
 
-Environment: TA_MEASURE_TOOLS holds codeql/, devkit/include, client/, venv/bin/semgrep and
-semgrep-c.yaml; DITING_ROOT is a clean PartitioningE-in-TEE checkout at cb72e886; TA_CC is the
+Environment: TA_MEASURE_TOOLS holds codeql/, devkit/include and client/. DITING_ROOT is a
+clean PartitioningE-in-TEE checkout at cb72e886. TA_CC is the
 clang used for the TA sources. Each TA is copied without labels, compiled once into a CodeQL
 database, and analyzed with the same commands as the 2026-11-21 measurement.
 """
@@ -37,7 +37,6 @@ PATCHED = {"arrayaccess.ql": "392765cba3f2a4fce8ee986de379faeefe00ed7db7474eae6b
            "memflow.ql": "8fe1f940902f1f84592631d9e3c5fd622aa672a11fa5d3a7f247edfdd7bfc781",
            "memory.ql": "c45582543f773e7cc8ce1f4f8aa0da4a50d285fc33cbc9aa926ae460ad473b5f",
            "switch.ql": "8f303de92805b9444af6c2106633736983704cf2a790c68ccb9111589780d3d1"}
-RULES_SHA = "dd64d05287cb249e51b8869d9bb2dfc19906ebffd49a62704656dd5a015bed79"
 
 
 def digest(path):
@@ -51,12 +50,9 @@ def save(path, value):
 def prepare(work, tools, diting):
     deps = work / "deps"
     deps.mkdir(parents=True)
-    for name, target in [("codeql", tools / "codeql"), ("devkit", tools / "devkit"), ("client", tools / "client"),
-                         ("sem-bin", tools / "venv/bin"), ("rules.yaml", tools / "semgrep-c.yaml")]:
-        (deps / name).symlink_to(target.resolve(strict=True))
+    for name in ("codeql", "devkit", "client"):
+        (deps / name).symlink_to((tools / name).resolve(strict=True))
     (work / "cache").mkdir()
-    if digest(deps / "rules.yaml") != RULES_SHA:
-        raise ValueError("The Semgrep C profile differs from the recorded two-rule snapshot.")
     shutil.copyfile(STATIC / "optee-conf.h", deps / "conf.h")
     (deps / "log-level.h").write_text("#undef CFG_TEE_TA_LOG_LEVEL\n#define CFG_TEE_TA_LOG_LEVEL 4\n")
     if subprocess.check_output(["git", "-C", diting, "status", "--porcelain", "query", "real_world_analysis.py"]):
@@ -143,16 +139,6 @@ def run_case(work, key):
         save(job / "commands.json", records)
         return proc.returncode
 
-    env = os.environ.copy()
-    env.pop("SEMGREP_APP_TOKEN", None)
-    env.update(PATH=str(deps / "sem-bin") + os.pathsep + env["PATH"], SEMGREP_SETTINGS_FILE=str(job / "semgrep-settings.yml"),
-               SEMGREP_SEND_METRICS="off", SEMGREP_ENABLE_VERSION_CHECK="0")
-    for attempt in ("semgrep", "semgrep-retry"):
-        # The engine is occasionally killed under memory pressure; a killed scan is repeated once and both are recorded.
-        if execute(attempt, [deps / "sem-bin/semgrep", "scan", "--config", deps / "rules.yaml", "--metrics=off",
-                             "--disable-version-check", "--oss-only", "--no-git-ignore", "--no-rewrite-rule-ids",
-                             "--jobs=2", "--json", "--output", job / "semgrep.json", "."], src, env) == 0:
-            break
     db = job / "tee_example"
     build = shlex.join([sys.executable, str(work / "compile.py"), str(job / "compile.json")])
     if execute("database-create", [tool, "database", "create", db, "--language=cpp", "--source-root", src,
@@ -169,7 +155,7 @@ def run_case(work, key):
 
 
 def publish(work, key, python, tools):
-    """Copy the reports into results/diting-codeql-semgrep/cases/, with the scratch and tool paths written as ${WORK} and ${TOOLS}."""
+    """Copy the reports into results/diting-codeql-semgrep/cases/, writing paths as ${WORK} and ${TOOLS}."""
     job, out = work / "jobs" / key, STATIC / "cases" / key
     out.mkdir(parents=True, exist_ok=True)
     def neutral(text):
@@ -178,7 +164,6 @@ def publish(work, key, python, tools):
     if (job / "codeql.sarif").is_file():
         with gzip.GzipFile(out / "codeql.sarif.gz", "wb", mtime=0) as f:
             f.write(neutral((job / "codeql.sarif").read_text()).encode())
-    (out / "semgrep.json").write_text(neutral((job / "semgrep.json").read_text()))
     tables = out / "diting-queries"
     tables.mkdir(exist_ok=True)
     for file in sorted((job / "out").iterdir()):
@@ -210,7 +195,8 @@ def main():
     order = sorted(ids, key=lambda k: -len(inputs[k]["files"]))
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         records = dict(zip(order, pool.map(lambda key: run_case(work, key), order)))
-    failed = [k for k, rows in records.items() if len({r["stage"] for r in rows if r["exit_code"] == 0}) != 5]
+    required = {"database-create", "diting", "diting-memflow", "codeql"}
+    failed = [k for k, rows in records.items() if {r["stage"] for r in rows if r["exit_code"] == 0} != required]
     if failed:
         raise SystemExit(f"Failed stages: {failed}; see {work}/jobs/*/logs")
     for key in ids:
@@ -228,8 +214,6 @@ def main():
                     files_sha256={**{n: digest(work / "query" / n) for n in sorted(PATCHED)},
                                   "qlpack.yml": digest(work / "query/qlpack.yml"),
                                   "real_world_analysis.py": digest(work / "real_world_analysis.py")}),
-        semgrep=dict(version=subprocess.check_output([work / "deps/sem-bin/semgrep", "--disable-version-check", "--version"],
-                                                     text=True).strip(), rules_sha256=RULES_SHA),
         optee_conf_sha256=digest(STATIC / "optee-conf.h"))
     existing = json.loads((STATIC / "inputs.json").read_text()) if (STATIC / "inputs.json").is_file() else {}
     existing.update(inputs)

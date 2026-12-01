@@ -95,14 +95,6 @@ def codeql(ta):
     return reports
 
 
-def semgrep(ta):
-    path = RESULTS / "diting-codeql-semgrep/cases" / ta / "semgrep.json"
-    if not path.is_file():
-        return None
-    return [dict(ref=f"R{n}", cls=None, path=r["path"], first=r["start"]["line"], last=r["end"]["line"], rule=r["check_id"])
-            for n, r in enumerate(json.loads(path.read_text())["results"], 1)]
-
-
 def source_path(ta, name, files):
     """Reports give either the absolute input path or a path relative to the TA's ta/ directory."""
     raw = PurePosixPath(name or "")
@@ -168,7 +160,7 @@ def main():
     cases = json.loads((RESULTS / "cases.json").read_text())
     targets = labels(cases)
     write("labels.csv", targets)
-    methods = [("DITING-GP11", diting), ("CodeQL", codeql), ("Semgrep", semgrep)]
+    methods = [("DITING-GP11", diting), ("CodeQL", codeql)]
     methods += [(MAJORITY, majority)]
     methods += [(f"TFI-GPT52/{run}", lambda ta, run=run: tee_flow(ta, run)) for run in RUNS]
     outputs = {(m, ta): reader(ta) for m, reader in methods for ta in cases}
@@ -182,7 +174,7 @@ def main():
         for t in mine:
             hit = [r for r in reports or [] if r["path"] == t["path"] and r["first"] is not None
                    and r["first"] <= t["last_line"] and t["first_line"] <= r["last"]]
-            comparable = method != "CodeQL" and method != "Semgrep" and t["class_id"] != "ORDER"
+            comparable = method != "CodeQL" and t["class_id"] != "ORDER"
             same = [r for r in hit if r["cls"] == t["class_id"]]
             key = {k: t[k] for k in ("ta_id", "defect_id", "class_id", "role", "path", "first_line", "last_line")}
             locations.append(dict(key, method=method, status="completed" if reports is not None else "pending",
@@ -235,7 +227,7 @@ def main():
         if row["reports"] != "":
             totals[row["method"]] += row["reports"]
     by = {(r["method"], r["class_id"], r["role"]): r for r in summary}
-    names = [("DITING-GP11", "DITING（GP 1.1互換）"), ("CodeQL", "標準CodeQL"), ("Semgrep", "Semgrep CE"),
+    names = [("DITING-GP11", "DITING（GP 1.1互換）"), ("CodeQL", "標準CodeQL"),
              (MAJORITY, "TEE Flow Inspector＋GPT-5.2")]
     head = ["手法", "検出数", "位置一致（保護行）", "位置一致（影響行）"]
     head += [f"{c}（{'保護行' if role == 'protection' else '影響行'}）" for c in CLASSES for role in ("protection", "effect")]
@@ -253,7 +245,7 @@ def main():
                 elif r["evaluated"] != r["targets"]:
                     cells.append("未完了")
                 else:
-                    classed = cls != "ORDER" and method not in ("CodeQL", "Semgrep")
+                    classed = cls != "ORDER" and method != "CodeQL"
                     cells.append(f"{r['class_matches'] if classed else r['position_matches']}/{r['targets']}")
         lines.append("| " + " | ".join(cells) + " |")
     (RESULTS / "summary/summary.md").write_text("\n".join(lines) + "\n")
